@@ -17,13 +17,12 @@
     }
     .card {
       width: 100%;
-      max-width: 480px;
-      background: rgba(20, 20, 32, 0.85);
+      max-width: 500px;
+      background: rgba(20, 20, 32, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 20px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(12px);
       text-align: center;
     }
     .badge {
@@ -34,26 +33,47 @@
       padding: 4px 12px;
       border-radius: 999px;
       font-size: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    h1 { font-size: 26px; margin-bottom: 6px; letter-spacing: -0.5px; }
-    p.sub { color: #94a3b8; font-size: 14px; margin-bottom: 22px; line-height: 1.5; }
+    h1 { font-size: 25px; margin-bottom: 6px; }
+    p.sub { color: #94a3b8; font-size: 13px; margin-bottom: 18px; line-height: 1.5; }
     .drop-zone {
       border: 2px dashed rgba(139, 92, 246, 0.45);
       border-radius: 16px;
-      padding: 28px 16px;
+      padding: 22px 14px;
       cursor: pointer;
       transition: 0.2s;
       background: rgba(255, 255, 255, 0.02);
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
-    .drop-zone:hover, .drop-zone.drag {
-      border-color: #a78bfa;
-      background: rgba(139, 92, 246, 0.08);
-    }
-    .drop-zone .icon { font-size: 36px; margin-bottom: 8px; }
-    .drop-zone .file-name { color: #38bdf8; font-size: 13px; margin-top: 8px; word-break: break-all; }
+    .drop-zone:hover { border-color: #a78bfa; background: rgba(139, 92, 246, 0.08); }
+    .drop-zone .icon { font-size: 32px; margin-bottom: 6px; }
+    .file-name { color: #38bdf8; font-size: 13px; margin-top: 6px; word-break: break-all; }
     input[type="file"] { display: none; }
+
+    .section-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+      text-align: left;
+    }
+    .section-title {
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    audio, video {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+      max-height: 260px;
+    }
     button {
       width: 100%;
       padding: 14px;
@@ -64,41 +84,33 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      margin-top: 6px;
     }
-    button:hover { opacity: 0.92; transform: translateY(-1px); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .status {
-      margin-top: 16px;
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255,255,255,0.08);
       font-size: 13px;
       color: #cbd5e1;
-      min-height: 20px;
+      display: none;
     }
     .loader {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border: 3px solid rgba(255,255,255,0.15);
       border-top-color: #a78bfa;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin: 12px auto 0;
+      margin: 0 auto 8px;
       display: none;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .result {
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      display: none;
-    }
-    audio, video {
-      width: 100%;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      background: #000;
-    }
     .dl-btn {
       display: block;
+      text-align: center;
       text-decoration: none;
       background: #10b981;
       color: #052e16;
@@ -106,11 +118,13 @@
       padding: 12px;
       border-radius: 10px;
       font-size: 14px;
+      margin-top: 10px;
     }
-    .note {
-      margin-top: 14px;
-      font-size: 11px;
+    .empty-msg {
+      font-size: 12px;
       color: #64748b;
+      text-align: center;
+      padding: 14px 6px;
     }
   </style>
 </head>
@@ -118,26 +132,38 @@
   <div class="card">
     <span class="badge">AI Vocal Remover</span>
     <h1>PureBeat AI</h1>
-    <p class="sub">Audio ya video upload karo — AI singer ki aawaz hata kar sirf harmonium, tabla, guitar &amp; background music dega.</p>
+    <p class="sub">Audio ya video upload karo — singer ki aawaz hat kar sirf background music (harmonium, tabla, guitar) milega.</p>
 
     <div class="drop-zone" id="dropZone">
       <div class="icon">🎵</div>
       <div>Tap karke Audio / Video chuno</div>
-      <div style="font-size:12px;color:#64748b;margin-top:4px;">MP3, WAV, MP4, MOV</div>
+      <div style="font-size:11px;color:#64748b;margin-top:3px;">MP3, WAV, MP4, MOV</div>
       <div class="file-name" id="fileName"></div>
       <input type="file" id="fileInput" accept="audio/*,video/*" />
     </div>
 
-    <button id="processBtn" disabled>Remove Vocals &amp; Keep Music</button>
-    <div class="loader" id="loader"></div>
-    <div class="status" id="status"></div>
-
-    <div class="result" id="result">
-      <div id="mediaContainer"></div>
-      <a id="downloadLink" class="dl-btn" download>Download Background Music</a>
+    <!-- 1. Original Upload Preview -->
+    <div class="section-box" id="inputPreviewBox" style="display:none;">
+      <div class="section-title"><span>Original Upload</span><span id="fileTypeLabel"></span></div>
+      <div id="inputPreviewContainer"></div>
     </div>
 
-    <div class="note">Free CPU AI backend use hone par 1–2 minute lag sakte hain. Chhote clips (30–90 sec) sabse fast process hote hain.</div>
+    <button id="processBtn" disabled>Remove Vocals &amp; Keep Music</button>
+
+    <!-- 2. Live Status & Timer -->
+    <div class="status-box" id="statusBox">
+      <div class="loader" id="loader"></div>
+      <div id="statusText"></div>
+      <div id="timerText" style="font-size:12px;color:#a78bfa;margin-top:4px;"></div>
+    </div>
+
+    <!-- 3. Output Video / Audio Section (Hamesha Visible) -->
+    <div class="section-box">
+      <div class="section-title"><span>Output (Background Music Only)</span><span id="outputStatus">Waiting</span></div>
+      <div id="outputContainer">
+        <div class="empty-msg">Processing complete hone par tumhara naya video/audio aur Download button yahan show hoga.</div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -146,42 +172,55 @@
     const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("fileInput");
     const fileName = document.getElementById("fileName");
+    const inputPreviewBox = document.getElementById("inputPreviewBox");
+    const inputPreviewContainer = document.getElementById("inputPreviewContainer");
+    const fileTypeLabel = document.getElementById("fileTypeLabel");
     const processBtn = document.getElementById("processBtn");
+    const statusBox = document.getElementById("statusBox");
     const loader = document.getElementById("loader");
-    const statusText = document.getElementById("status");
-    const resultDiv = document.getElementById("result");
-    const mediaContainer = document.getElementById("mediaContainer");
-    const downloadLink = document.getElementById("downloadLink");
+    const statusText = document.getElementById("statusText");
+    const timerText = document.getElementById("timerText");
+    const outputContainer = document.getElementById("outputContainer");
+    const outputStatus = document.getElementById("outputStatus");
 
     let selectedFile = null;
+    let timerInterval = null;
 
     dropZone.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
-
-    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag"); });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("drag");
-      handleFile(e.dataTransfer.files[0]);
-    });
 
     function handleFile(file) {
       if (!file) return;
       selectedFile = file;
       fileName.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
       processBtn.disabled = false;
-      resultDiv.style.display = "none";
-      statusText.textContent = "";
+
+      const objUrl = URL.createObjectURL(file);
+      const isVid = file.type.startsWith("video/");
+      fileTypeLabel.textContent = isVid ? "VIDEO" : "AUDIO";
+      inputPreviewContainer.innerHTML = isVid
+        ? `<video src="${objUrl}" controls></video>`
+        : `<audio src="${objUrl}" controls></audio>`;
+      inputPreviewBox.style.display = "block";
     }
 
     processBtn.addEventListener("click", async () => {
       if (!selectedFile) return;
 
       processBtn.disabled = true;
+      statusBox.style.display = "block";
       loader.style.display = "block";
-      resultDiv.style.display = "none";
-      statusText.textContent = "Uploading & AI processing... thoda wait karo 🎧";
+      statusText.textContent = "Server par upload aur AI processing chal rahi hai...";
+      outputStatus.textContent = "Processing...";
+      outputContainer.innerHTML = `<div class="empty-msg">Abhi background music ban raha hai, please wait...</div>`;
+
+      let seconds = 0;
+      timerText.textContent = "Time: 0s";
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        seconds++;
+        timerText.textContent = `Time elapsed: ${seconds}s`;
+      }, 1000);
 
       const formData = new FormData();
       formData.append("file", selectedFile);
@@ -193,27 +232,28 @@
         });
 
         if (!res.ok) {
-          throw new Error("Server error: " + res.status);
+          const errText = await res.text();
+          throw new Error(`Server Error (${res.status}): ${errText.slice(0, 120)}`);
         }
 
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const isVideo = blob.type.startsWith("video/");
 
-        mediaContainer.innerHTML = isVideo
-          ? `<video src="${url}" controls></video>`
-          : `<audio src="${url}" controls></audio>`;
-
-        downloadLink.href = url;
-        downloadLink.download = isVideo ? "background_music_video.mp4" : "background_music.mp3";
-        downloadLink.textContent = isVideo ? "Download Video (Music Only)" : "Download Audio (Music Only)";
-
-        resultDiv.style.display = "block";
+        outputStatus.textContent = "Ready ✅";
+        outputContainer.innerHTML = `
+          ${isVideo ? `<video src="${url}" controls></video>` : `<audio src="${url}" controls></audio>`}
+          <a href="${url}" download="${isVideo ? 'background_music_video.mp4' : 'background_music.mp3'}" class="dl-btn">
+            Download ${isVideo ? 'Video' : 'Audio'} (Music Only)
+          </a>
+        `;
         statusText.textContent = "Done! Singer ki aawaz hat gayi ✅";
       } catch (err) {
-        statusText.textContent = "Error: Backend connect nahi hua. Check karo ki Render Live hai ya nahi.";
-        console.error(err);
+        outputStatus.textContent = "Failed ❌";
+        statusText.textContent = err.message || "Error: Render server crash/timeout ho gaya (Free tier RAM limit).";
+        outputContainer.innerHTML = `<div class="empty-msg" style="color:#f87171;">File process nahi ho paayi. Render Logs check karo ya chhota audio (10–20s) try karo.</div>`;
       } finally {
+        clearInterval(timerInterval);
         loader.style.display = "none";
         processBtn.disabled = false;
       }
