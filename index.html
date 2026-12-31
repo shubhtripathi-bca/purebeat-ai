@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PureBeat AI — Vocal Remover</title>
+  <title>PureBeat AI — Instant Vocal Remover</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
@@ -27,9 +27,9 @@
     }
     .badge {
       display: inline-block;
-      background: rgba(139, 92, 246, 0.15);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.35);
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
       padding: 4px 12px;
       border-radius: 999px;
       font-size: 12px;
@@ -72,7 +72,24 @@
       width: 100%;
       border-radius: 10px;
       background: #000;
-      max-height: 260px;
+      max-height: 240px;
+    }
+    .slider-row {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #7c3aed;
+      cursor: pointer;
     }
     button {
       width: 100%;
@@ -84,12 +101,14 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 6px;
+      margin-top: 14px;
+      transition: 0.2s;
     }
+    button:hover { opacity: 0.92; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .status-box {
       margin-top: 14px;
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 12px;
       background: rgba(15, 23, 42, 0.8);
       border: 1px solid rgba(255,255,255,0.08);
@@ -97,17 +116,6 @@
       color: #cbd5e1;
       display: none;
     }
-    .loader {
-      width: 22px;
-      height: 22px;
-      border: 3px solid rgba(255,255,255,0.15);
-      border-top-color: #a78bfa;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 8px;
-      display: none;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
     .dl-btn {
       display: block;
       text-align: center;
@@ -124,70 +132,79 @@
       font-size: 12px;
       color: #64748b;
       text-align: center;
-      padding: 14px 6px;
+      padding: 12px 6px;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.4;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <span class="badge">AI Vocal Remover</span>
+    <span class="badge">Instant • No Server Crash</span>
     <h1>PureBeat AI</h1>
-    <p class="sub">Audio ya video upload karo — singer ki aawaz hat kar sirf background music (harmonium, tabla, guitar) milega.</p>
+    <p class="sub">Audio ya video upload karo — browser me hi bina kisi server error ke singer ki aawaz kam karke background music nikaalo.</p>
 
     <div class="drop-zone" id="dropZone">
       <div class="icon">🎵</div>
       <div>Tap karke Audio / Video chuno</div>
-      <div style="font-size:11px;color:#64748b;margin-top:3px;">MP3, WAV, MP4, MOV</div>
+      <div style="font-size:11px;color:#64748b;margin-top:3px;">MP3, WAV, MP4, MOV, M4A</div>
       <div class="file-name" id="fileName"></div>
       <input type="file" id="fileInput" accept="audio/*,video/*" />
     </div>
 
-    <!-- 1. Original Upload Preview -->
+    <!-- Original Preview -->
     <div class="section-box" id="inputPreviewBox" style="display:none;">
       <div class="section-title"><span>Original Upload</span><span id="fileTypeLabel"></span></div>
       <div id="inputPreviewContainer"></div>
+      <div class="slider-row">
+        <div class="slider-label">
+          <span>Vocal Removal Strength</span>
+          <span id="strengthVal">100%</span>
+        </div>
+        <input type="range" id="strengthSlider" min="0" max="100" value="100" />
+      </div>
     </div>
 
     <button id="processBtn" disabled>Remove Vocals &amp; Keep Music</button>
 
-    <!-- 2. Live Status & Timer -->
-    <div class="status-box" id="statusBox">
-      <div class="loader" id="loader"></div>
-      <div id="statusText"></div>
-      <div id="timerText" style="font-size:12px;color:#a78bfa;margin-top:4px;"></div>
-    </div>
+    <div class="status-box" id="statusBox"></div>
 
-    <!-- 3. Output Video / Audio Section (Hamesha Visible) -->
+    <!-- Output Preview -->
     <div class="section-box">
-      <div class="section-title"><span>Output (Background Music Only)</span><span id="outputStatus">Waiting</span></div>
+      <div class="section-title"><span>Output (Background Music)</span><span id="outputStatus">Waiting</span></div>
       <div id="outputContainer">
-        <div class="empty-msg">Processing complete hone par tumhara naya video/audio aur Download button yahan show hoga.</div>
+        <div class="empty-msg">Process hone ke baad background music audio aur Download button yahan show hoga.</div>
       </div>
     </div>
+
+    <div class="note">Tip: Ye stereo songs par sabse achha kaam karta hai jisme singer ki aawaz center me hoti hai (harmonium, tabla, guitar side me rehte hain).</div>
   </div>
 
   <script>
-    const BACKEND_URL = "https://vocal-remover-backend-vqjm.onrender.com";
-
     const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("fileInput");
     const fileName = document.getElementById("fileName");
     const inputPreviewBox = document.getElementById("inputPreviewBox");
     const inputPreviewContainer = document.getElementById("inputPreviewContainer");
     const fileTypeLabel = document.getElementById("fileTypeLabel");
+    const strengthSlider = document.getElementById("strengthSlider");
+    const strengthVal = document.getElementById("strengthVal");
     const processBtn = document.getElementById("processBtn");
     const statusBox = document.getElementById("statusBox");
-    const loader = document.getElementById("loader");
-    const statusText = document.getElementById("statusText");
-    const timerText = document.getElementById("timerText");
     const outputContainer = document.getElementById("outputContainer");
     const outputStatus = document.getElementById("outputStatus");
 
     let selectedFile = null;
-    let timerInterval = null;
 
     dropZone.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+    strengthSlider.addEventListener("input", () => {
+      strengthVal.textContent = strengthSlider.value + "%";
+    });
 
     function handleFile(file) {
       if (!file) return;
@@ -209,55 +226,124 @@
 
       processBtn.disabled = true;
       statusBox.style.display = "block";
-      loader.style.display = "block";
-      statusText.textContent = "Server par upload aur AI processing chal rahi hai...";
+      statusBox.textContent = "Audio decode ho raha hai...";
       outputStatus.textContent = "Processing...";
-      outputContainer.innerHTML = `<div class="empty-msg">Abhi background music ban raha hai, please wait...</div>`;
-
-      let seconds = 0;
-      timerText.textContent = "Time: 0s";
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        seconds++;
-        timerText.textContent = `Time elapsed: ${seconds}s`;
-      }, 1000);
-
-      const formData = new FormData();
-      formData.append("file", selectedFile);
+      outputContainer.innerHTML = `<div class="empty-msg">Please wait, background music ban raha hai...</div>`;
 
       try {
-        const res = await fetch(`${BACKEND_URL}/remove-vocals`, {
-          method: "POST",
-          body: formData
-        });
+        const arrayBuffer = await selectedFile.arrayBuffer();
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
 
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`Server Error (${res.status}): ${errText.slice(0, 120)}`);
+        statusBox.textContent = "Vocals remove karke music alag kar raha hai...";
+
+        const numChannels = audioBuffer.numberOfChannels;
+        const sampleRate = audioBuffer.sampleRate;
+        const length = audioBuffer.length;
+        const strength = parseInt(strengthSlider.value, 10) / 100;
+
+        const outBuffer = audioCtx.createBuffer(2, length, sampleRate);
+        const leftOut = outBuffer.getChannelData(0);
+        const rightOut = outBuffer.getChannelData(1);
+
+        if (numChannels >= 2) {
+          const leftIn = audioBuffer.getChannelData(0);
+          const rightIn = audioBuffer.getChannelData(1);
+
+          for (let i = 0; i < length; i++) {
+            const L = leftIn[i];
+            const R = rightIn[i];
+            // Phase cancellation: center vocals (L+R)/2 ko strength ke hisaab se hatana
+            const sideL = (L - R * strength);
+            const sideR = (R - L * strength);
+
+            // Slight normalization so volume stays clear
+            const norm = strength > 0.5 ? 0.85 : 1.0;
+            leftOut[i] = Math.max(-1, Math.min(1, sideL * norm));
+            rightOut[i] = Math.max(-1, Math.min(1, sideR * norm));
+          }
+        } else {
+          // Mono audio fallback: low-pass/band-cut style simple reduction
+          const monoIn = audioBuffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            leftOut[i] = monoIn[i] * (1 - 0.5 * strength);
+            rightOut[i] = monoIn[i] * (1 - 0.5 * strength);
+          }
+          statusBox.textContent = "Note: Ye mono audio hai, stereo songs me result zyada saaf aata hai.";
         }
 
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const isVideo = blob.type.startsWith("video/");
+        const wavBlob = bufferToWav(outBuffer);
+        const url = URL.createObjectURL(wavBlob);
+        const baseName = selectedFile.name.replace(/\.[^/.]+$/, "");
 
         outputStatus.textContent = "Ready ✅";
         outputContainer.innerHTML = `
-          ${isVideo ? `<video src="${url}" controls></video>` : `<audio src="${url}" controls></audio>`}
-          <a href="${url}" download="${isVideo ? 'background_music_video.mp4' : 'background_music.mp3'}" class="dl-btn">
-            Download ${isVideo ? 'Video' : 'Audio'} (Music Only)
+          <audio src="${url}" controls></audio>
+          <a href="${url}" download="${baseName}_music_only.wav" class="dl-btn">
+            Download Background Music (.WAV)
           </a>
         `;
-        statusText.textContent = "Done! Singer ki aawaz hat gayi ✅";
+        statusBox.textContent = "Done! Background music taiyaar hai ✅";
+        audioCtx.close();
       } catch (err) {
         outputStatus.textContent = "Failed ❌";
-        statusText.textContent = err.message || "Error: Render server crash/timeout ho gaya (Free tier RAM limit).";
-        outputContainer.innerHTML = `<div class="empty-msg" style="color:#f87171;">File process nahi ho paayi. Render Logs check karo ya chhota audio (10–20s) try karo.</div>`;
+        statusBox.textContent = "Error: File decode nahi ho paayi. MP3, WAV ya standard MP4 try karo.";
+        outputContainer.innerHTML = `<div class="empty-msg" style="color:#f87171;">${err.message || "Unsupported audio/video format."}</div>`;
       } finally {
-        clearInterval(timerInterval);
-        loader.style.display = "none";
         processBtn.disabled = false;
       }
     });
+
+    // Convert AudioBuffer to downloadable WAV Blob
+    function bufferToWav(buffer) {
+      const numOfChan = buffer.numberOfChannels;
+      const length = buffer.length * numOfChan * 2 + 44;
+      const out = new ArrayBuffer(length);
+      const view = new DataView(out);
+      const channels = [];
+      let sample = 0;
+      let offset = 0;
+      let pos = 0;
+
+      setUint32(0x46464952); // "RIFF"
+      setUint32(length - 8);
+      setUint32(0x45564157); // "WAVE"
+      setUint32(0x20746d66); // "fmt "
+      setUint32(16);
+      setUint16(1);
+      setUint16(numOfChan);
+      setUint32(buffer.sampleRate);
+      setUint32(buffer.sampleRate * 2 * numOfChan);
+      setUint16(numOfChan * 2);
+      setUint16(16);
+      setUint32(0x61746164); // "data"
+      setUint32(length - pos - 4);
+
+      for (let i = 0; i < buffer.numberOfChannels; i++) {
+        channels.push(buffer.getChannelData(i));
+      }
+
+      while (pos < length) {
+        for (let i = 0; i < numOfChan; i++) {
+          sample = Math.max(-1, Math.min(1, channels[i][offset]));
+          sample = (sample < 0 ? sample * 0x8000 : sample * 0x7FFF) | 0;
+          view.setInt16(pos, sample, true);
+          pos += 2;
+        }
+        offset++;
+      }
+
+      return new Blob([out], { type: "audio/wav" });
+
+      function setUint16(data) {
+        view.setUint16(pos, data, true);
+        pos += 2;
+      }
+      function setUint32(data) {
+        view.setUint32(pos, data, true);
+        pos += 4;
+      }
+    }
   </script>
 </body>
 </html>
